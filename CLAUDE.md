@@ -5,7 +5,7 @@
 Wails v2 + Svelte 5 で構築された、**git リポジトリから Mermaid の gitGraph マークダウンを
 生成する**デスクトップアプリ（アプリ名: Mermaflow）。
 
-指定した git リポジトリ（ssh / http）からブランチ一覧を取得し、最大 3 ブランチと対象期間を
+指定した git リポジトリ（ssh / http）からブランチ一覧を取得し、任意の数のブランチと対象期間を
 選んで、条件にマッチしたコミット履歴を Mermaid `gitGraph` として可視化する。左ペインに
 マークダウン（Monaco Editor で編集可能）、右ペインにライブプレビューを表示し、
 マークダウン／プレビュー（PNG・SVG）をクリップボードコピー／ファイル保存できる。
@@ -82,7 +82,7 @@ mermaflow/
 │   │   ├── mermaidExport.js # Mermaid SVG → PNG/SVG 書き出し・クリップボードコピー ユーティリティ
 │   │   ├── App.svelte       # ルート（状態管理 + 設定ドロワー + 左右スプリッター + ツールバー）
 │   │   ├── RepoForm.svelte  # リポジトリ URL・認証（SSH 鍵/パスワード, HTTP）入力
-│   │   ├── BranchSelect.svelte # ブランチ一覧チェックボックス（最大 3 選択・基準ブランチ指定）
+│   │   ├── BranchSelect.svelte # ブランチ一覧チェックボックス（複数選択・先頭が基準ブランチ）
 │   │   ├── PeriodSelect.svelte # 期間（全期間 or 開始/終了日）選択
 │   │   ├── Editor.svelte    # Monaco Editor によるマークダウン編集
 │   │   └── Preview.svelte   # Mermaid プレビュー（拡大縮小・PNG/SVG コピー/保存）

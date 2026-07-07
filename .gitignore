@@ -7,9 +7,19 @@ frontend/dist
 # クローンキャッシュ（ローカルのみ）
 .mermaflow/
 
+# リリース成果物（CI/ローカルで生成。コミットしない）
+*.zip
+dist/
+
 # 秘密鍵・認証情報は絶対にコミットしない
 *.pem
 id_rsa
 id_ed25519
 id_ecdsa
 certs/
+
+# OOM イベントの残骸（0バイト）
+oom
+
+# wails が生成する npm ハッシュ（環境依存）
+package.json.md5

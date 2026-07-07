@@ -2,7 +2,7 @@
 
 git リポジトリのコミット履歴から **Mermaid の `gitGraph`** を生成するデスクトップアプリ。
 
-指定したリポジトリ（ssh / http）からブランチ一覧を取得し、最大 3 ブランチと対象期間を選んで、
+指定したリポジトリ（ssh / http）からブランチ一覧を取得し、任意の数のブランチと対象期間を選んで、
 条件にマッチした履歴を Mermaid gitGraph として可視化します。左ペインのマークダウン
 （Monaco Editor で編集可能）と右ペインのライブプレビューが並び、マークダウンとプレビュー
 （PNG / SVG）をクリップボードコピー／ファイル保存できます。
@@ -10,7 +10,7 @@ git リポジトリのコミット履歴から **Mermaid の `gitGraph`** を生
 ## 主な機能
 
 - リポジトリ指定: **SSH**（鍵 / パスワード / ssh-agent）・**HTTP(S)**（Basic / トークン）
-- ブランチ一覧から**最大 3 つ**を選択（先頭が基準ブランチ）
+- ブランチ一覧から**任意の数**を選択（先頭が基準ブランチ）
 - 期間の絞り込み（**全期間** または 開始日〜終了日）
 - Mermaid `gitGraph` マークダウン生成（左）＋ ライブプレビュー（右）
 - マークダウンを **Monaco Editor** で編集 → プレビューへ即反映
@@ -57,4 +57,6 @@ podman run --rm -v "$PWD":/app:Z -w /app wails-dev wails build -platform windows
 
 ## ライセンス
 
-[MIT](LICENSE)
+[MIT](LICENSE)。同梱するサードパーティ製ソフトウェアのライセンスは
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) を参照してください（すべて MIT / BSD / ISC /
+Apache-2.0 の寛容ライセンスで、コピーレフトは配布物に含まれません）。

@@ -32,13 +32,14 @@ func TestGitServiceIntegration(t *testing.T) {
 		run("commit", "--allow-empty", "-m", msg)
 	}
 
-	run("init", "-b", "main")
+	// 昔のリポジトリ想定でデフォルトブランチは master（main ではない）。
+	run("init", "-b", "master")
 	commit("c0")
 	commit("c1")
 	run("checkout", "-b", "feature")
 	commit("f1")
 	commit("f2")
-	run("checkout", "main")
+	run("checkout", "master")
 	run("merge", "--no-ff", "-m", "merge feature", "feature")
 
 	g := NewGitService(t.TempDir())
@@ -52,13 +53,19 @@ func TestGitServiceIntegration(t *testing.T) {
 	for _, b := range branches {
 		names[b.Name] = true
 	}
-	if !names["main"] || !names["feature"] {
+	if !names["master"] || !names["feature"] {
 		t.Fatalf("期待したブランチが無い: %+v", branches)
+	}
+	// デフォルトブランチ master が既定判定されていること。
+	for _, b := range branches {
+		if b.Name == "master" && !b.IsDefault {
+			t.Errorf("master が既定ブランチと判定されていない: %+v", b)
+		}
 	}
 
 	res, err := g.GenerateGraph(GraphRequest{
 		Repo:        req,
-		Branches:    []string{"main", "feature"},
+		Branches:    []string{"master", "feature"},
 		AllPeriod:   true,
 		Orientation: "LR",
 	})
@@ -68,11 +75,19 @@ func TestGitServiceIntegration(t *testing.T) {
 	if !strings.Contains(res.Markdown, "```mermaid") {
 		t.Errorf("mermaid フェンスが無い:\n%s", res.Markdown)
 	}
+	// 基準ブランチ名が master になっていること（main 決め打ちでない）。
+	if !strings.Contains(res.Markdown, `mainBranchName: "master"`) {
+		t.Errorf("mainBranchName が master でない:\n%s", res.Markdown)
+	}
 	if !strings.Contains(res.Markdown, "branch feature") {
 		t.Errorf("branch feature が無い:\n%s", res.Markdown)
 	}
 	if !strings.Contains(res.Markdown, "merge feature") {
 		t.Errorf("merge feature が無い:\n%s", res.Markdown)
+	}
+	// コミットのラベルに件名（コメント）が含まれること。
+	if !strings.Contains(res.Markdown, ": f2") {
+		t.Errorf("コミットラベルに件名が含まれていない:\n%s", res.Markdown)
 	}
 	if res.CommitCount != 5 {
 		t.Errorf("CommitCount = %d, want 5", res.CommitCount)

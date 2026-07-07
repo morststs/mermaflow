@@ -7,15 +7,21 @@ export function extractMermaid(markdown) {
   return m ? m[1] : markdown;
 }
 
-// マークダウン中の `gitGraph LR:/TB:/BT:` の向きを置換する。
+// マークダウン中の図宣言行 `gitGraph LR:/TB:/BT:` の向きを置換する。
 // 見つからなければ元のまま返す。
+//
+// 重要: 行頭アンカー（m フラグ）で「行頭の gitGraph」だけを対象にする。
+// frontmatter 内にはインデントされた設定キー `  gitGraph:` が図宣言より前に出現するため、
+// 方向を任意にした無アンカーの正規表現だと**こちら**を先に書き換えてしまい、
+// frontmatter が壊れて mainBranchName が失われる。すると master など main 以外を
+// 基準にしたグラフで `checkout master` が「未作成ブランチ」エラーになる。
 export function setOrientation(markdown, dir) {
-  return markdown.replace(/gitGraph(\s+(?:LR|TB|BT))?\s*:/, `gitGraph ${dir}:`);
+  return markdown.replace(/^gitGraph(?:[ \t]+(?:LR|TB|BT))?[ \t]*:/m, `gitGraph ${dir}:`);
 }
 
-// マークダウンから現在の向き（LR/TB/BT、既定 LR）を読み取る。
+// マークダウンから現在の向き（LR/TB/BT、既定 LR）を読み取る。行頭の図宣言行のみを見る。
 export function getOrientation(markdown) {
-  const m = markdown.match(/gitGraph\s+(LR|TB|BT)\s*:/);
+  const m = markdown.match(/^gitGraph[ \t]+(LR|TB|BT)[ \t]*:/m);
   return m ? m[1] : 'LR';
 }
 

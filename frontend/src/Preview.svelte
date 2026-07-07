@@ -6,8 +6,8 @@
 
   let { code = '' } = $props();
 
-  let host;              // SVG を差し込むコンテナ
-  let zoom = $state(1);  // 拡大率
+  let host;                // SVG を差し込むコンテナ
+  let zoom = $state(1.4);  // 拡大率（既定を少し大きめに）
   let error = $state('');
   let status = $state('');
   let renderId = 0;

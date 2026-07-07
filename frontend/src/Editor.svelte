@@ -2,7 +2,7 @@
   import { onMount, onDestroy } from 'svelte';
   import monaco from './monaco.js';
 
-  let { value = '', onChange } = $props();
+  let { value = '', onChange, fontSize = 15 } = $props();
 
   let container;
   let editor = null;
@@ -17,7 +17,7 @@
       automaticLayout: true,
       minimap: { enabled: false },
       wordWrap: 'on',
-      fontSize: 13,
+      fontSize,
       scrollBeyondLastLine: false,
       renderWhitespace: 'none',
     });
@@ -41,6 +41,11 @@
       editor.setValue(v);
       applyingExternal = false;
     }
+  });
+
+  // フォントサイズの変更に追従する。
+  $effect(() => {
+    editor?.updateOptions({ fontSize });
   });
 </script>
 

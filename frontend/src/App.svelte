@@ -22,6 +22,7 @@
 
   let branches = $state([]);
   let selected = $state([]);
+  let listedUrl = $state('');  // 現在の branches / selected を取得したリポジトリ URL
   let allPeriod = $state(true);
   let from = $state('');
   let to = $state('');
@@ -30,6 +31,12 @@
   let markdown = $state('');
   let commitCount = $state(0);
   let mermaidCode = $derived(extractMermaid(markdown));
+
+  // URL を変更したのにブランチ一覧を取り直していない状態（＝一覧・選択が古い）。
+  let staleList = $state(false);
+  $effect(() => {
+    staleList = branches.length > 0 && repo.url.trim() !== listedUrl;
+  });
 
   let setupOpen = $state(true);
   let listing = $state(false);
@@ -48,13 +55,22 @@
     error = '';
     listing = true;
     try {
-      branches = await ListBranches({ ...repo });
-      // 既定ブランチを初期選択に。
-      const def = branches.find((b) => b.isDefault) || branches[0];
-      if (def && selected.length === 0) selected = [def.name];
+      const list = await ListBranches({ ...repo });
+      branches = list;
+      listedUrl = repo.url.trim();
+      // 前回の選択のうち、今回のリポジトリに実在するものだけを残す（別リポジトリの
+      // 選択が残ったまま生成して "reference not found" になるのを防ぐ）。
+      const names = new Set(list.map((b) => b.name));
+      selected = selected.filter((n) => names.has(n));
+      if (selected.length === 0) {
+        const def = list.find((b) => b.isDefault) || list[0];
+        if (def) selected = [def.name];
+      }
     } catch (e) {
       error = String(e?.message || e);
       branches = [];
+      selected = [];
+      listedUrl = '';
     } finally {
       listing = false;
     }
@@ -62,6 +78,11 @@
 
   async function onGenerate() {
     error = '';
+    // URL を変えたのに一覧を取り直していない場合は、古い選択で生成させない。
+    if (repo.url.trim() !== listedUrl) {
+      error = 'リポジトリが変わりました。先に「ブランチ一覧を取得」し直してください。';
+      return;
+    }
     if (selected.length === 0) { error = 'ブランチを選択してください。'; return; }
     generating = true;
     try {
@@ -118,8 +139,13 @@
   }
   function onDrag(e) {
     if (!dragging) return;
-    const total = document.querySelector('.split')?.clientWidth || window.innerWidth;
-    const pct = (e.clientX / total) * 100;
+    // .split はサイドバー（設定ドロワー）の右側に位置するため、ウィンドウ左端では
+    // なく .split の左端を基準に割合を計算する。これをしないとドラッグ時に
+    // ハンドルがサイドバー幅ぶんずれて別の場所へ飛ぶ。
+    const el = document.querySelector('.split');
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const pct = ((e.clientX - rect.left) / rect.width) * 100;
     leftPct = Math.min(80, Math.max(20, pct));
   }
   function endDrag() {
@@ -162,10 +188,13 @@
         <h2>リポジトリ</h2>
         <RepoForm bind:repo loading={listing} onList={onList} />
         <hr />
-        <BranchSelect {branches} bind:selected max={3} />
+        {#if staleList}
+          <div class="warn">URL が変わりました。「ブランチ一覧を取得」で更新してください。</div>
+        {/if}
+        <BranchSelect {branches} bind:selected />
         <hr />
         <PeriodSelect bind:allPeriod bind:from bind:to />
-        <button class="generate" onclick={onGenerate} disabled={generating || selected.length === 0}>
+        <button class="generate" onclick={onGenerate} disabled={generating || staleList || selected.length === 0}>
           {generating ? '生成中…' : 'gitGraph を生成'}
         </button>
       </aside>
@@ -181,7 +210,13 @@
           </div>
         {/if}
       </div>
-      <div class="divider" onpointerdown={startDrag}></div>
+      <div
+        class="divider"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="ペインの境界"
+        onpointerdown={startDrag}
+      ></div>
       <div class="pane" style="width: {100 - leftPct}%;">
         <Preview code={mermaidCode} />
       </div>
@@ -220,6 +255,10 @@
     padding: 14px; display: flex; flex-direction: column; gap: 12px;
   }
   .setup h2 { font-size: 14px; color: #ccc; margin: 0; }
+  .warn {
+    background: #3a2f14; color: #e6c07b; border: 1px solid #6b5a2a;
+    border-radius: 5px; padding: 7px 9px; font-size: 12px;
+  }
   .setup hr { border: none; border-top: 1px solid #333; margin: 2px 0; }
   .generate {
     margin-top: 4px; background: #16825d; color: #fff; border: none;

@@ -266,14 +266,14 @@ func buildGitGraph(commits []gcommit, tips []branchTip, from, to time.Time, orie
 				}
 				ol := lane(p)
 				if ol != current && created[ol] {
-					sb.WriteString(fmt.Sprintf("  merge %s id: %q\n", laneName(ol), shortHash(c.Hash)))
+					sb.WriteString(fmt.Sprintf("  merge %s id: %q\n", laneName(ol), commitLabel(c.Hash, c.Subject)))
 					merged = true
 					break
 				}
 			}
 		}
 		if !merged {
-			sb.WriteString(fmt.Sprintf("  commit id: %q\n", shortHash(c.Hash)))
+			sb.WriteString(fmt.Sprintf("  commit id: %q\n", commitLabel(c.Hash, c.Subject)))
 		}
 	}
 
@@ -286,6 +286,30 @@ func shortHash(h string) string {
 		return h[:7]
 	}
 	return h
+}
+
+// commitLabel はノードに表示するラベル「<短縮ハッシュ>: <件名>」を返す。
+// 件名が空ならハッシュのみ。Mermaid 構文を壊さないようサニタイズ・短縮する。
+func commitLabel(hash, subject string) string {
+	label := shortHash(hash)
+	if s := sanitizeLabel(subject); s != "" {
+		label += ": " + s
+	}
+	return label
+}
+
+// sanitizeLabel は Mermaid のラベルに使えるよう、引用符・改行を除去し、
+// 長すぎる件名を短縮する。
+func sanitizeLabel(s string) string {
+	s = strings.ReplaceAll(s, "\"", "'")
+	s = strings.ReplaceAll(s, "\n", " ")
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.TrimSpace(s)
+	const maxRunes = 40
+	if r := []rune(s); len(r) > maxRunes {
+		s = string(r[:maxRunes-1]) + "…"
+	}
+	return s
 }
 
 // firstLine はメッセージの先頭行（件名）を返す。

@@ -41,6 +41,7 @@ jobs:
           Copy-Item build/bin/mermaflow.exe dist/
           Copy-Item LICENSE dist/
           Copy-Item README.md dist/
+          Copy-Item THIRD_PARTY_LICENSES.md dist/
           Compress-Archive -Path dist/* -DestinationPath mermaflow-windows-amd64.zip -Force
 
       - name: Attach to release

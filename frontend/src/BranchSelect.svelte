@@ -1,10 +1,10 @@
 <script>
-  let { branches = [], selected = $bindable([]), max = 3 } = $props();
+  let { branches = [], selected = $bindable([]) } = $props();
 
   function toggle(name) {
     if (selected.includes(name)) {
       selected = selected.filter((n) => n !== name);
-    } else if (selected.length < max) {
+    } else {
       selected = [...selected, name];
     }
   }
@@ -24,8 +24,8 @@
 
 <div class="branches">
   <div class="head">
-    <span>ブランチを選択（最大 {max}・先頭が基準）</span>
-    <span class="count">{selected.length}/{max}</span>
+    <span>ブランチを選択（先頭が基準ブランチ）</span>
+    <span class="count">{selected.length} 選択中</span>
   </div>
 
   {#if branches.length === 0}
@@ -34,10 +34,9 @@
     <ul>
       {#each branches as b (b.name)}
         {@const on = selected.includes(b.name)}
-        {@const disabled = !on && selected.length >= max}
-        <li class:on class:disabled>
+        <li class:on>
           <label>
-            <input type="checkbox" checked={on} {disabled} onchange={() => toggle(b.name)} />
+            <input type="checkbox" checked={on} onchange={() => toggle(b.name)} />
             {#if orderOf(b.name)}
               <span class="order">{orderOf(b.name)}</span>
             {/if}
@@ -69,7 +68,6 @@
     background: #1e1e1e;
   }
   li.on { border-color: #0e639c; background: #16303f; }
-  li.disabled { opacity: 0.5; }
   label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #e0e0e0; cursor: pointer; }
   .order {
     display: inline-flex; align-items: center; justify-content: center;
