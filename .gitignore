@@ -1,0 +1,15 @@
+tmp/
+
+build/bin
+node_modules
+frontend/dist
+
+# クローンキャッシュ（ローカルのみ）
+.mermaflow/
+
+# 秘密鍵・認証情報は絶対にコミットしない
+*.pem
+id_rsa
+id_ed25519
+id_ecdsa
+certs/
